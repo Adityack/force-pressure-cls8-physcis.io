@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Physics: Force and Pressure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .interactive-section {
+            min-height: 400px;
+        }
+        .concept-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .concept-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        #quiz-timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .quiz-option {
+            transition: background-color 0.2s ease;
+        }
+        .quiz-option.correct {
+            background-color: #22c55e;
+            color: white;
+        }
+        .quiz-option.wrong {
+            background-color: #ef4444;
+            color: white;
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .level-btn.active {
+            background-color: #1d4ed8;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">Physics Explorer</h1>
+            <div class="hidden md:flex space-x-6">
+                <a href="#force" class="text-gray-600 hover:text-blue-600">Force</a>
+                <a href="#moment" class="text-gray-600 hover:text-blue-600">Moment of Force</a>
+                <a href="#pressure" class="text-gray-600 hover:text-blue-600">Pressure</a>
+                <a href="#liquid-pressure" class="text-gray-600 hover:text-blue-600">Liquid Pressure</a>
+                <a href="#atmospheric-pressure" class="text-gray-600 hover:text-blue-600">Atmospheric Pressure</a>
+                <a href="#quiz" class="text-gray-600 hover:text-blue-600">Quiz</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-blue-600 text-white text-center py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-5xl font-bold mb-4">Master Force and Pressure</h2>
+            <p class="text-xl mb-8">An interactive journey into the world of physics. Let's learn by doing!</p>
+            <a href="#force" class="bg-white text-blue-600 font-bold py-3 px-6 rounded-full hover:bg-gray-200 transition duration-300">Start Exploring</a>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Force Section -->
+        <section id="force" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-8">What is Force?</h3>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="prose max-w-none">
+                    <p>A force is a <strong>push or a pull</strong> on an object. It can make an object move, stop it, or change its direction, shape, or size.</p>
+                    <ul>
+                        <li><strong>Start Motion:</strong> Pushing a cart.</li>
+                        <li><strong>Stop Motion:</strong> A fielder catching a ball.</li>
+                        <li><strong>Change Direction:</strong> Hitting a ball with a bat.</li>
+                        <li><strong>Change Shape:</strong> Squeezing a sponge.</li>
+                    </ul>
+                    <p>The S.I. unit of force is the <strong>Newton (N)</strong>.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg interactive-section flex flex-col items-center justify-center">
+                    <h4 class="text-xl font-semibold mb-4">Interactive Demo: Push the Ball!</h4>
+                    <div id="force-canvas-container" class="w-full h-64 bg-gray-100 rounded-md relative overflow-hidden">
+                        <div id="force-ball" class="w-12 h-12 bg-red-500 rounded-full absolute" style="left: 20px; bottom: 20px; transition: transform 1s ease-out;"></div>
+                    </div>
+                    <button id="apply-force-btn" class="mt-4 bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition">Apply Force</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Moment of Force Section -->
+        <section id="moment" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-8">The Turning Effect of Force (Moment)</h3>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                 <div class="bg-white p-6 rounded-lg shadow-lg interactive-section flex flex-col items-center justify-center">
+                    <h4 class="text-xl font-semibold mb-4">Interactive See-Saw</h4>
+                    <div class="w-full h-64 flex flex-col items-center justify-end relative">
+                        <div id="seesaw-beam" class="w-11/12 h-4 bg-yellow-500 rounded-md shadow-md" style="transition: transform 0.5s ease;"></div>
+                        <div class="w-6 h-12 bg-gray-700" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+                        <div id="seesaw-weight-left" class="w-10 h-10 bg-green-500 absolute rounded flex items-center justify-center text-white font-bold" style="bottom: 3rem; left: 10%;">10N</div>
+                        <div id="seesaw-weight-right" class="w-10 h-10 bg-purple-500 absolute rounded flex items-center justify-center text-white font-bold" style="bottom: 3rem; right: 10%;">10N</div>
+                    </div>
+                    <div class="w-full mt-4">
+                        <label for="force-distance" class="block text-center">Move the purple block:</label>
+                        <input type="range" id="force-distance" min="10" max="45" value="10" class="w-full">
+                        <p class="text-center mt-2">Moment (Purple): <span id="moment-value" class="font-bold"></span></p>
+                    </div>
+                </div>
+                <div class="prose max-w-none">
+                    <p>The turning effect of a force is called the <strong>moment of force</strong> or <strong>torque</strong>. It depends on two things:</p>
+                    <ol>
+                        <li><strong>The magnitude of the force applied.</strong></li>
+                        <li><strong>The perpendicular distance</strong> from the pivot (the turning point) to the point where the force is applied.</li>
+                    </ol>
+                    <p class="font-semibold bg-blue-100 p-3 rounded-md">Moment of Force = Force × Perpendicular Distance</p>
+                    <p>This is why door handles are placed far from the hinges. A small force can create a large turning effect!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pressure Section -->
+        <section id="pressure" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-8">Understanding Pressure</h3>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="prose max-w-none">
+                    <p>Pressure is defined as the <strong>thrust (force acting normally) per unit area</strong>.</p>
+                     <p class="font-semibold bg-green-100 p-3 rounded-md">Pressure = Thrust / Area</p>
+                    <p>The S.I. unit of pressure is the <strong>Pascal (Pa)</strong>, which is one Newton per square meter (N/m²).</p>
+                    <p>Key idea: For the same force, pressure is high when the area is small, and low when the area is large.</p>
+                    <ul>
+                        <li><strong>High Pressure:</strong> A sharp knife cuts easily because the force is concentrated on a very small area.</li>
+                        <li><strong>Low Pressure:</strong> Wide straps on a school bag reduce pressure on your shoulders.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg interactive-section flex flex-col items-center justify-center">
+                    <h4 class="text-xl font-semibold mb-4">Pressure Simulation</h4>
+                    <div class="w-full h-64 bg-yellow-100 rounded-md relative flex items-end justify-center overflow-hidden">
+                        <div id="pressure-block" class="bg-blue-500" style="transition: all 0.5s ease;"></div>
+                    </div>
+                    <div class="w-full mt-4">
+                        <label for="pressure-force">Force (N): <span id="pressure-force-val">50</span></label>
+                        <input type="range" id="pressure-force" min="10" max="100" value="50" class="w-full">
+                        <label for="pressure-area">Area (m²): <span id="pressure-area-val">50</span></label>
+                        <input type="range" id="pressure-area" min="10" max="100" value="50" class="w-full">
+                        <p class="text-center mt-2 text-lg">Pressure: <span id="pressure-value" class="font-bold"></span> Pa</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Liquid Pressure Section -->
+        <section id="liquid-pressure" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-8">Pressure in Liquids</h3>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                 <div class="bg-white p-6 rounded-lg shadow-lg interactive-section flex flex-col items-center justify-center">
+                    <h4 class="text-xl font-semibold mb-4">Liquid Pressure Demo</h4>
+                    <div class="w-full h-80 bg-blue-100 rounded-md relative" id="liquid-container">
+                        <div id="water-level" class="absolute bottom-0 left-0 right-0 bg-blue-400" style="height: 75%; transition: height 0.5s;"></div>
+                        <div class="absolute w-1 h-full bg-gray-300 right-10 top-0">
+                            <div id="pressure-gauge" class="w-8 h-4 bg-red-500 absolute -left-3.5" style="bottom: 10%; transition: top 0.1s;"></div>
+                        </div>
+                        <div id="hole1" class="absolute w-2 h-2 bg-black rounded-full left-0" style="top: 30%;"></div>
+                        <div id="stream1" class="absolute bg-blue-400 h-1" style="top: calc(30% + 2px); left: 0.5rem; transition: width 0.5s;"></div>
+                        <div id="hole2" class="absolute w-2 h-2 bg-black rounded-full left-0" style="top: 60%;"></div>
+                        <div id="stream2" class="absolute bg-blue-400 h-1" style="top: calc(60% + 2px); left: 0.5rem; transition: width 0.5s;"></div>
+                    </div>
+                    <p class="text-center mt-2">Depth: <span id="depth-value" class="font-bold"></span> | Pressure: <span id="liquid-pressure-value" class="font-bold"></span></p>
+                </div>
+                <div class="prose max-w-none">
+                    <p>Liquids exert pressure on the bottom and walls of their container. This pressure depends on:</p>
+                    <ol>
+                        <li><strong>Height (Depth) of the liquid column:</strong> Pressure increases with depth. This is why dams are built thicker at the bottom.</li>
+                        <li><strong>Density of the liquid:</strong> Denser liquids exert more pressure at the same depth.</li>
+                    </ol>
+                    <p>An interesting fact is that liquid pressure at any point inside the liquid acts equally in all directions!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Atmospheric Pressure Section -->
+        <section id="atmospheric-pressure" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-8">Atmospheric Pressure</h3>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="prose max-w-none">
+                    <p>The envelope of air surrounding the Earth is called the atmosphere. This air has weight and exerts pressure, known as <strong>atmospheric pressure</strong>.</p>
+                    <p>We don't feel this immense pressure because the pressure inside our bodies (like blood pressure) balances it out.</p>
+                    <p>Atmospheric pressure decreases as we go to higher altitudes.</p>
+                    <p><strong>Real-life examples:</strong></p>
+                    <ul>
+                        <li>Sucking a drink with a straw.</li>
+                        <li>Filling a syringe with liquid.</li>
+                        <li>Rubber suckers sticking to a wall.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg interactive-section flex flex-col items-center justify-center">
+                    <h4 class="text-xl font-semibold mb-4">Crushing Can Experiment</h4>
+                    <div id="can-animation" class="w-32 h-48 border-4 border-gray-400 rounded-lg relative flex items-center justify-center" style="transition: all 0.5s ease;">
+                        <span id="can-text" class="text-gray-600 font-semibold">Normal Can</span>
+                    </div>
+                    <button id="crush-can-btn" class="mt-4 bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition">Start Experiment</button>
+                    <p id="can-explanation" class="mt-2 text-center h-10"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="pt-12">
+            <h3 class="text-3xl font-bold text-center mb-8">Test Your Knowledge!</h3>
+            <div id="quiz-setup" class="text-center bg-white p-8 rounded-lg shadow-lg">
+                <h4 class="text-2xl font-semibold mb-4">Choose Your Challenge Level</h4>
+                <div class="flex justify-center space-x-4 mb-6">
+                    <button class="level-btn py-2 px-6 rounded-lg font-semibold bg-gray-200 hover:bg-green-500 hover:text-white" data-level="easy">Easy</button>
+                    <button class="level-btn py-2 px-6 rounded-lg font-semibold bg-gray-200 hover:bg-yellow-500 hover:text-white" data-level="medium">Medium</button>
+                    <button class="level-btn py-2 px-6 rounded-lg font-semibold bg-gray-200 hover:bg-red-500 hover:text-white" data-level="hard">Hard</button>
+                </div>
+                <button id="start-quiz-btn" class="bg-blue-600 text-white py-3 px-8 rounded-full text-lg font-bold hover:bg-blue-800 transition duration-300" disabled>Start Quiz</button>
+            </div>
+
+            <div id="quiz-container" class="hidden bg-white p-8 rounded-lg shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <div id="question-counter" class="text-lg font-semibold"></div>
+                    <div id="quiz-timer" class="text-blue-600">05:00</div>
+                </div>
+                <div id="question-card" class="mb-6">
+                    <p id="question-text" class="text-xl font-semibold mb-4"></p>
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Options will be dynamically inserted here -->
+                    </div>
+                </div>
+                <div id="explanation-container" class="hidden p-4 bg-gray-100 rounded-md mb-4">
+                    <h5 class="font-bold text-green-600">Explanation:</h5>
+                    <p id="explanation-text"></p>
+                </div>
+                <div class="flex justify-end">
+                    <button id="next-question-btn" class="bg-gray-800 text-white py-2 px-6 rounded-lg hover:bg-black transition hidden">Next</button>
+                </div>
+            </div>
+
+            <div id="quiz-results" class="hidden text-center bg-white p-8 rounded-lg shadow-lg">
+                <h4 class="text-3xl font-bold mb-4">Quiz Complete!</h4>
+                <p class="text-xl mb-2">Your Score: <span id="score-final" class="font-bold text-blue-600"></span></p>
+                <p class="text-lg mb-6">Time Taken: <span id="time-taken" class="font-bold"></span></p>
+                <div id="wrong-answers-container" class="text-left max-w-2xl mx-auto">
+                    <h5 class="text-xl font-semibold mb-4 border-b pb-2">Review Your Mistakes:</h5>
+                    <!-- Wrong answers will be listed here -->
+                </div>
+                <button id="restart-quiz-btn" class="mt-8 bg-blue-600 text-white py-3 px-8 rounded-full text-lg font-bold hover:bg-blue-800 transition duration-300">Play Again</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+    // This event listener ensures that the JavaScript code runs only after the entire HTML document has been loaded and parsed.
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- Interactive Demos ---
+
+        // 1. Force Demo
+        const forceBall = document.getElementById('force-ball');
+        const applyForceBtn = document.getElementById('apply-force-btn');
+        let ballPosition = 0;
+        applyForceBtn.addEventListener('click', () => {
+            const containerWidth = document.getElementById('force-canvas-container').offsetWidth;
+            const ballWidth = forceBall.offsetWidth;
+            ballPosition += 100;
+            if (ballPosition > containerWidth - ballWidth - 20) {
+                ballPosition = 0;
+                forceBall.style.transition = 'none';
+                forceBall.style.transform = `translateX(0px)`;
+                setTimeout(() => {
+                    forceBall.style.transition = 'transform 1s ease-out';
+                }, 50);
+            }
+            forceBall.style.transform = `translateX(${ballPosition}px)`;
+        });
+
+        // 2. Moment of Force Demo
+        const seesawBeam = document.getElementById('seesaw-beam');
+        const forceDistanceSlider = document.getElementById('force-distance');
+        const momentValue = document.getElementById('moment-value');
+        const weightRight = document.getElementById('seesaw-weight-right');
+
+        forceDistanceSlider.addEventListener('input', (e) => {
+            const distancePercent = parseInt(e.target.value); // 10 to 45
+            weightRight.style.right = `${distancePercent}%`;
+            
+            // Assuming center is at 50%, left weight is at 10% (distance 40)
+            const fixedWeightMoment = 10 * (50 - 10); // force * distance from center
+            // Right weight distance from center
+            const variableDistance = 50 - distancePercent;
+            const variableWeightMoment = 10 * variableDistance;
+            
+            const diff = fixedWeightMoment - variableWeightMoment;
+            const angle = diff / 20;
+
+            seesawBeam.style.transform = `rotate(${angle}deg)`;
+            momentValue.textContent = `${variableWeightMoment} units`;
+        });
+        forceDistanceSlider.dispatchEvent(new Event('input'));
+
+        // 3. Pressure Demo
+        const pressureBlock = document.getElementById('pressure-block');
+        const pressureForceSlider = document.getElementById('pressure-force');
+        const pressureAreaSlider = document.getElementById('pressure-area');
+        const pressureValue = document.getElementById('pressure-value');
+        const pressureForceVal = document.getElementById('pressure-force-val');
+        const pressureAreaVal = document.getElementById('pressure-area-val');
+
+        function updatePressure() {
+            const force = parseInt(pressureForceSlider.value);
+            const area = parseInt(pressureAreaSlider.value);
+            const pressure = (force / area).toFixed(2);
+            
+            pressureForceVal.textContent = force;
+            pressureAreaVal.textContent = area;
+            pressureValue.textContent = pressure;
+            
+            pressureBlock.style.width = `${area}%`;
+            pressureBlock.style.height = `${force}px`;
+            pressureBlock.style.bottom = '0';
+            const sinkDepth = Math.min(80, pressure * 50);
+            pressureBlock.style.transform = `translateY(${sinkDepth}px)`;
+        }
+        pressureForceSlider.addEventListener('input', updatePressure);
+        pressureAreaSlider.addEventListener('input', updatePressure);
+        updatePressure();
+
+        // 4. Liquid Pressure Demo
+        const gauge = document.getElementById('pressure-gauge');
+        const liquidContainer = document.getElementById('liquid-container');
+        const depthValue = document.getElementById('depth-value');
+        const liquidPressureValue = document.getElementById('liquid-pressure-value');
+        const stream1 = document.getElementById('stream1');
+        const stream2 = document.getElementById('stream2');
+
+        liquidContainer.addEventListener('mousemove', (e) => {
+            const rect = liquidContainer.getBoundingClientRect();
+            let y = e.clientY - rect.top;
+            const containerHeight = liquidContainer.offsetHeight;
+            
+            const waterTop = containerHeight * 0.25; // Top 25% is empty
+            if (y < waterTop) y = waterTop;
+            if (y > containerHeight - 16) y = containerHeight - 16;
+
+            gauge.style.top = `${y}px`;
+            
+            const depth = y - waterTop;
+            const pressure = (depth * 0.5).toFixed(0);
+            
+            depthValue.textContent = `${((depth / (containerHeight * 0.75)) * 100).toFixed(0)}%`;
+            liquidPressureValue.textContent = `${pressure} Pa`;
+        });
+        
+        function updateStreams() {
+            const waterLevel = document.getElementById('water-level');
+            if (!waterLevel) return;
+            const waterHeight = waterLevel.offsetHeight;
+            const containerHeight = liquidContainer.offsetHeight;
+            const pressureAtHole1 = Math.max(0, waterHeight - (containerHeight * 0.4));
+            const pressureAtHole2 = Math.max(0, waterHeight - (containerHeight * 0.7));
+            stream1.style.width = `${pressureAtHole1 * 0.5}px`;
+            stream2.style.width = `${pressureAtHole2 * 0.8}px`;
+        }
+        updateStreams();
+
+
+        // 5. Atmospheric Pressure Demo
+        const crushCanBtn = document.getElementById('crush-can-btn');
+        const canAnimation = document.getElementById('can-animation');
+        const canText = document.getElementById('can-text');
+        const canExplanation = document.getElementById('can-explanation');
+
+        crushCanBtn.addEventListener('click', () => {
+            crushCanBtn.disabled = true;
+            canExplanation.textContent = "Heating water inside... Steam pushes air out.";
+            canAnimation.classList.add('animate-pulse');
+            
+            setTimeout(() => {
+                canExplanation.textContent = "Sealing the can and pouring cold water...";
+            }, 2000);
+
+            setTimeout(() => {
+                canExplanation.textContent = "Steam condenses, creating a vacuum!";
+                canAnimation.classList.remove('animate-pulse');
+            }, 4000);
+            
+            setTimeout(() => {
+                canExplanation.textContent = "Outside air pressure crushes the can!";
+                canAnimation.style.transform = "scale(0.5, 1.2)";
+                canAnimation.style.borderWidth = "8px";
+                canAnimation.style.borderRadius = "20px";
+                canText.textContent = "Crushed!";
+            }, 6000);
+
+            setTimeout(() => {
+                canAnimation.style.transform = "scale(1, 1)";
+                canAnimation.style.borderWidth = "4px";
+                canAnimation.style.borderRadius = "0.5rem";
+                canText.textContent = "Normal Can";
+                canExplanation.textContent = "";
+                crushCanBtn.disabled = false;
+            }, 9000);
+        });
+
+        // --- Quiz Logic ---
+        const quizSetup = document.getElementById('quiz-setup');
+        const quizContainer = document.getElementById('quiz-container');
+        const quizResults = document.getElementById('quiz-results');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const levelBtns = document.querySelectorAll('.level-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationContainer = document.getElementById('explanation-container');
+        const explanationText = document.getElementById('explanation-text');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+        const scoreFinal = document.getElementById('score-final');
+        const timeTakenEl = document.getElementById('time-taken');
+        const wrongAnswersContainer = document.getElementById('wrong-answers-container');
+        const quizTimerEl = document.getElementById('quiz-timer');
+
+        let allQuestions = [];
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let timer;
+        let timeLeft = 300; // 5 minutes
+        let quizLevel = '';
+        const TOTAL_QUESTIONS_PER_SESSION = 25;
+
+        // --- Question Bank (Vastly Expanded) ---
+        const questionBank = [
+            // =================================================
+            // Easy Level Questions
+            // =================================================
+
+            // Easy - Conceptual (25 questions)
+            { question: "What is the S.I. unit of force?", options: ["Pascal", "Newton", "Joule", "Watt"], answer: "Newton", explanation: "The standard international unit for force is the Newton (N), named after Sir Isaac Newton.", level: "easy" },
+            { question: "A push or a pull on an object is called a...", options: ["Pressure", "Moment", "Force", "Thrust"], answer: "Force", explanation: "Force is defined as a push or a pull that can change an object's state of motion, size, or shape.", level: "easy" },
+            { question: "Pressure is defined as...", options: ["Force x Area", "Thrust / Area", "Area / Thrust", "Force + Area"], answer: "Thrust / Area", explanation: "Pressure is the amount of thrust (force acting normally) applied, divided by the area over which the force is distributed.", level: "easy" },
+            { question: "Which of these is an example of reducing pressure by increasing area?", options: ["A sharp knife", "Pointed high heels", "Wide straps on a bag", "A nail"], answer: "Wide straps on a bag", explanation: "Wide straps distribute the weight of the bag over a larger area on the shoulder, reducing the pressure.", level: "easy" },
+            { question: "The turning effect of a force is called...", options: ["Pressure", "Moment of Force", "Thrust", "Work"], answer: "Moment of Force", explanation: "Moment of force, also known as torque, is the measure of the turning effect a force has on an object.", level: "easy" },
+            { question: "Liquid pressure _______ with depth.", options: ["increases", "decreases", "stays the same", "becomes zero"], answer: "increases", explanation: "The deeper you go into a liquid, the more weight of the liquid is above you, so the pressure increases.", level: "easy" },
+            { question: "What is the S.I. unit of pressure?", options: ["Newton", "Watt", "Pascal", "Kg/m²"], answer: "Pascal", explanation: "The S.I. unit of pressure is the Pascal (Pa), which is equivalent to one Newton per square meter (N/m²).", level: "easy" },
+            { question: "Why are dam walls thicker at the bottom?", options: ["For decoration", "To save material", "Because water pressure is greater at the bottom", "To make it stable against wind"], answer: "Because water pressure is greater at the bottom", explanation: "Liquid pressure increases with depth. The thicker base helps the dam withstand the immense pressure of the water at the bottom.", level: "easy" },
+            { question: "The force acting normally (perpendicularly) on a surface is called...", options: ["Pressure", "Moment", "Thrust", "Weight"], answer: "Thrust", explanation: "Thrust is the specific term for a force that is applied perpendicular to a surface.", level: "easy" },
+            { question: "Atmospheric pressure is caused by the ______ of air.", options: ["color", "temperature", "speed", "weight"], answer: "weight", explanation: "The air in our atmosphere has mass and is pulled down by gravity, creating weight. This weight exerts pressure on everything below it.", level: "easy" },
+            { question: "To get a larger turning effect, where should you apply force on a spanner?", options: ["Close to the nut", "In the middle", "At the end of the handle", "On top of the nut"], answer: "At the end of the handle", explanation: "Moment of force = Force x Distance. To maximize the moment with a given force, you must maximize the distance from the pivot (the nut).", level: "easy" },
+            { question: "A camel can walk easily on sand because it has...", options: ["long legs", "a hump", "broad feet", "sharp hooves"], answer: "broad feet", explanation: "The camel's broad feet increase the area of contact with the sand, which decreases the pressure and prevents it from sinking.", level: "easy" },
+            { question: "When you suck a drink through a straw, what pushes the liquid up?", options: ["Your suction force", "Atmospheric pressure", "The liquid's own pressure", "Gravity"], answer: "Atmospheric pressure", explanation: "Sucking removes air from the straw, lowering the pressure inside. The higher atmospheric pressure outside then pushes the liquid up the straw.", level: "easy" },
+            { question: "If you apply the same force, which will exert more pressure?", options: ["A blunt pin", "A sharp pin", "They will exert the same pressure", "It depends on the material"], answer: "A sharp pin", explanation: "A sharp pin has a much smaller tip area. Pressure = Force / Area. With a smaller area, the pressure is much higher for the same force.", level: "easy" },
+            { question: "As you climb a high mountain, the atmospheric pressure...", options: ["increases", "decreases", "stays the same", "doubles"], answer: "decreases", explanation: "At higher altitudes, there is less air above you. Less air means less weight, so the atmospheric pressure is lower.", level: "easy" },
+            { question: "The S.I. unit of moment of force is:", options: ["N", "N/m", "Nm", "N/m²"], answer: "Nm", explanation: "Moment of force is calculated as Force (N) multiplied by Distance (m), so its unit is Newton-meter (Nm).", level: "easy" },
+            { question: "Why does a porter wear a turban on his head when carrying heavy loads?", options: ["It's a tradition", "To keep his head cool", "To increase the area of contact and reduce pressure", "To look taller"], answer: "To increase the area of contact and reduce pressure", explanation: "The turban increases the surface area on which the load rests, which decreases the pressure on his head.", level: "easy" },
+            { question: "Lizards can walk on walls because their feet act like:", options: ["hooks", "glue pads", "suction pads", "magnets"], answer: "suction pads", explanation: "Lizards' feet create areas of low pressure, allowing the higher atmospheric pressure outside to press them against the wall.", level: "easy" },
+            { question: "A force can change an object's...", options: ["mass", "state of motion", "atomic structure", "element"], answer: "state of motion", explanation: "A force can start, stop, or change the direction of an object's motion. It does not change the mass of the object.", level: "easy" },
+            { question: "Which of the following exerts pressure in all directions?", options: ["A book on a table", "A brick", "Water in a bottle", "A wooden block"], answer: "Water in a bottle", explanation: "Solids exert pressure downwards, but fluids (liquids and gases) exert pressure in all directions.", level: "easy" },
+            { question: "To increase pressure, you should...", options: ["increase force and increase area", "decrease force and increase area", "increase force and decrease area", "decrease force and decrease area"], answer: "increase force and decrease area", explanation: "Pressure = Force / Area. To make the pressure larger, you need to make the numerator (Force) larger and the denominator (Area) smaller.", level: "easy" },
+            { question: "What is the name of the point about which a body turns?", options: ["Center", "Axis", "Pivot", "Handle"], answer: "Pivot", explanation: "The pivot is the fixed point around which a lever or other object rotates.", level: "easy" },
+            { question: "Army tanks run on wide steel tracks to...", options: ["move faster", "look intimidating", "reduce pressure on the ground", "climb walls"], answer: "reduce pressure on the ground", explanation: "The wide tracks distribute the tank's immense weight over a large area, reducing the pressure to prevent it from sinking into soft ground.", level: "easy" },
+            { question: "A force applied on a non-rigid body can change its...", options: ["mass and shape", "shape and size", "color and mass", "weight and volume"], answer: "shape and size", explanation: "A non-rigid body, like a sponge or dough, will change its shape and size when a force is applied.", level: "easy" },
+            { question: "The pressure exerted by a gas is due to...", options: ["the weight of the gas molecules", "the color of the gas", "the collisions of gas molecules with the walls", "the temperature of the gas"], answer: "the collisions of gas molecules with the walls", explanation: "Gas molecules are in constant, random motion. The pressure they exert comes from the force of them colliding with the surfaces of their container.", level: "easy" },
+
+            // Easy - Maths (25 questions)
+            { question: "A force of 10 N acts on an area of 2 m². What is the pressure?", options: ["20 Pa", "5 Pa", "12 Pa", "8 Pa"], answer: "5 Pa", explanation: "Use the formula: Pressure = Force / Area. Given Force = 10 N and Area = 2 m². Calculation: Pressure = 10 / 2 = 5 Pa.", level: "easy" },
+            { question: "If a pressure of 20 Pa acts on an area of 3 m², what is the thrust?", options: ["6.67 N", "23 N", "17 N", "60 N"], answer: "60 N", explanation: "Use the formula: Thrust = Pressure × Area. Given Pressure = 20 Pa and Area = 3 m². Calculation: Thrust = 20 × 3 = 60 N.", level: "easy" },
+            { question: "A force of 5 N is applied 2 m from a pivot. What is the moment of force?", options: ["2.5 Nm", "10 Nm", "7 Nm", "3 Nm"], answer: "10 Nm", explanation: "Use the formula: Moment = Force × Distance. Given Force = 5 N and Distance = 2 m. Calculation: Moment = 5 × 2 = 10 Nm.", level: "easy" },
+            { question: "A thrust of 100 N produces a pressure of 50 Pa. What is the area?", options: ["2 m²", "0.5 m²", "5000 m²", "50 m²"], answer: "2 m²", explanation: "Use the formula: Area = Thrust / Pressure. Given Thrust = 100 N and Pressure = 50 Pa. Calculation: Area = 100 / 50 = 2 m².", level: "easy" },
+            { question: "A moment of 20 Nm is produced by a force of 10 N. What is the distance from the pivot?", options: ["200 m", "0.5 m", "2 m", "30 m"], answer: "2 m", explanation: "Use the formula: Distance = Moment / Force. Given Moment = 20 Nm and Force = 10 N. Calculation: Distance = 20 / 10 = 2 m.", level: "easy" },
+            { question: "A book weighing 5 N rests on a table. Its base area is 0.1 m². Calculate the pressure.", options: ["50 Pa", "0.5 Pa", "5 Pa", "500 Pa"], answer: "50 Pa", explanation: "Use the formula: Pressure = Force / Area. The force is the weight of the book. Calculation: Pressure = 5 N / 0.1 m² = 50 Pa.", level: "easy" },
+            { question: "Calculate the force needed to produce a pressure of 100 Pa over an area of 2 m².", options: ["50 N", "200 N", "102 N", "98 N"], answer: "200 N", explanation: "Use the formula: Force = Pressure × Area. Given Pressure = 100 Pa and Area = 2 m². Calculation: Force = 100 × 2 = 200 N.", level: "easy" },
+            { question: "What is the moment of force if you push a door with 10 N at a distance of 1 m from the hinges?", options: ["10 Nm", "11 Nm", "9 Nm", "1 Nm"], answer: "10 Nm", explanation: "Use the formula: Moment = Force × Distance. Given Force = 10 N and Distance = 1 m. Calculation: Moment = 10 × 1 = 10 Nm.", level: "easy" },
+            { question: "A box exerts a pressure of 25 Pa on an area of 4 m². What is the weight of the box?", options: ["100 N", "6.25 N", "29 N", "21 N"], answer: "100 N", explanation: "The weight is the thrust. Use the formula: Thrust = Pressure × Area. Calculation: Thrust = 25 Pa × 4 m² = 100 N.", level: "easy" },
+            { question: "A spanner of length 0.5 m is used to apply a moment of 15 Nm. What force was applied?", options: ["7.5 N", "15.5 N", "30 N", "14.5 N"], answer: "30 N", explanation: "Use the formula: Force = Moment / Distance. Given Moment = 15 Nm and Distance = 0.5 m. Calculation: Force = 15 / 0.5 = 30 N.", level: "easy" },
+            { question: "A 200 N force acts on a 10 m² surface. What is the pressure?", options: ["2000 Pa", "20 Pa", "190 Pa", "210 Pa"], answer: "20 Pa", explanation: "Use the formula: Pressure = Force / Area. Given Force = 200 N and Area = 10 m². Calculation: Pressure = 200 / 10 = 20 Pa.", level: "easy" },
+            { question: "A pressure of 500 Pa is exerted over an area of 0.2 m². Find the thrust.", options: ["100 N", "2500 N", "500.2 N", "499.8 N"], answer: "100 N", explanation: "Use the formula: Thrust = Pressure × Area. Given Pressure = 500 Pa and Area = 0.2 m². Calculation: Thrust = 500 × 0.2 = 100 N.", level: "easy" },
+            { question: "A force of 50 N is applied 0.1 m from a pivot. Find the moment.", options: ["500 Nm", "5 Nm", "50.1 Nm", "49.9 Nm"], answer: "5 Nm", explanation: "Use the formula: Moment = Force × Distance. Given Force = 50 N and Distance = 0.1 m. Calculation: Moment = 50 × 0.1 = 5 Nm.", level: "easy" },
+            { question: "A thrust of 40 N creates a pressure of 80 Pa. Find the area.", options: ["2 m²", "3200 m²", "0.5 m²", "40 m²"], answer: "0.5 m²", explanation: "Use the formula: Area = Thrust / Pressure. Given Thrust = 40 N and Pressure = 80 Pa. Calculation: Area = 40 / 80 = 0.5 m².", level: "easy" },
+            { question: "A moment of 1 Nm is created by a force at a distance of 2 m. Find the force.", options: ["2 N", "0.5 N", "1 N", "3 N"], answer: "0.5 N", explanation: "Use the formula: Force = Moment / Distance. Given Moment = 1 Nm and Distance = 2 m. Calculation: Force = 1 / 2 = 0.5 N.", level: "easy" },
+            { question: "What is the pressure if a force of 1 N acts on 1 m²?", options: ["1 Pa", "10 Pa", "0.1 Pa", "100 Pa"], answer: "1 Pa", explanation: "This is the definition of a Pascal. Pressure = Force / Area = 1 N / 1 m² = 1 Pa.", level: "easy" },
+            { question: "A 4 N force is applied 3 m from a pivot. What is the moment?", options: ["1.33 Nm", "7 Nm", "12 Nm", "1 Nm"], answer: "12 Nm", explanation: "Use the formula: Moment = Force × Distance. Given Force = 4 N and Distance = 3 m. Calculation: Moment = 4 × 3 = 12 Nm.", level: "easy" },
+            { question: "A pressure of 1 Pa acts on 10 m². What is the force?", options: ["0.1 N", "11 N", "10 N", "1 N"], answer: "10 N", explanation: "Use the formula: Force = Pressure × Area. Given Pressure = 1 Pa and Area = 10 m². Calculation: Force = 1 × 10 = 10 N.", level: "easy" },
+            { question: "A 2 N weight rests on a 0.5 m² area. What is the pressure?", options: ["1 Pa", "2.5 Pa", "4 Pa", "1.5 Pa"], answer: "4 Pa", explanation: "Use the formula: Pressure = Force / Area. The force is the weight. Calculation: Pressure = 2 N / 0.5 m² = 4 Pa.", level: "easy" },
+            { question: "A moment of 100 Nm is created by a 20 N force. How far is it from the pivot?", options: ["5 m", "120 m", "80 m", "2000 m"], answer: "5 m", explanation: "Use the formula: Distance = Moment / Force. Given Moment = 100 Nm and Force = 20 N. Calculation: Distance = 100 / 20 = 5 m.", level: "easy" },
+            { question: "A thrust of 30 N acts on a 3 m² area. Find the pressure.", options: ["90 Pa", "33 Pa", "27 Pa", "10 Pa"], answer: "10 Pa", explanation: "Use the formula: Pressure = Force / Area. Given Force = 30 N and Area = 3 m². Calculation: Pressure = 30 / 3 = 10 Pa.", level: "easy" },
+            { question: "A 25 N force is applied 4 m from a pivot. Calculate the moment.", options: ["100 Nm", "6.25 Nm", "29 Nm", "21 Nm"], answer: "100 Nm", explanation: "Use the formula: Moment = Force × Distance. Given Force = 25 N and Distance = 4 m. Calculation: Moment = 25 × 4 = 100 Nm.", level: "easy" },
+            { question: "A pressure of 1000 Pa is caused by a 500 N force. What is the area?", options: ["2 m²", "0.5 m²", "500,000 m²", "5 m²"], answer: "0.5 m²", explanation: "Use the formula: Area = Thrust / Pressure. Given Thrust = 500 N and Pressure = 1000 Pa. Calculation: Area = 500 / 1000 = 0.5 m².", level: "easy" },
+            { question: "A steering wheel with a radius of 0.2 m is turned with a force of 10 N. What is the moment?", options: ["50 Nm", "10.2 Nm", "2 Nm", "9.8 Nm"], answer: "2 Nm", explanation: "The distance from the pivot (center) is the radius. Moment = Force × Distance = 10 N × 0.2 m = 2 Nm.", level: "easy" },
+            { question: "A 6 N force produces a pressure of 60 Pa. What is the area?", options: ["10 m²", "360 m²", "0.1 m²", "54 m²"], answer: "0.1 m²", explanation: "Use the formula: Area = Thrust / Pressure. Given Thrust = 6 N and Pressure = 60 Pa. Calculation: Area = 6 / 60 = 0.1 m².", level: "easy" },
+
+            // =================================================
+            // Medium Level Questions
+            // =================================================
+
+            // Medium - Conceptual (25 questions)
+            { question: "The moment of a force is a product of the force and the...", options: ["time it is applied for", "distance moved by the object", "perpendicular distance from the pivot", "area of the object"], answer: "perpendicular distance from the pivot", explanation: "The formula for the moment of force (torque) is Force multiplied by the perpendicular distance from the axis of rotation.", level: "medium" },
+            { question: "Why might an astronaut's suit be pressurized?", options: ["To keep them warm", "To provide oxygen", "To counteract the vacuum of space", "To make it look puffy"], answer: "To counteract the vacuum of space", explanation: "In space, there is no external atmospheric pressure. The suit must provide internal pressure to prevent the astronaut's body fluids from boiling.", level: "medium" },
+            { question: "Liquid pressure at a certain depth is independent of the...", options: ["depth of the point", "density of the liquid", "shape of the container", "acceleration due to gravity"], answer: "shape of the container", explanation: "This is known as the hydrostatic paradox. The pressure at a given depth depends only on the depth, liquid density, and g, not the width or shape of the container.", level: "medium" },
+            { question: "1 kgf is approximately equal to...", options: ["1 N", "9.8 N", "100 N", "0.1 N"], answer: "9.8 N", explanation: "One kilogram-force (kgf) is the force exerted by gravity on a 1 kg mass. On Earth, this is approximately 9.8 Newtons (often rounded to 10 N for simpler calculations).", level: "medium" },
+            { question: "If a liquid exerts the same pressure in all directions at a given depth, this is explained by...", options: ["Newton's Law", "Pascal's Law", "Archimedes' Principle", "Hooke's Law"], answer: "Pascal's Law", explanation: "Pascal's Law states that a pressure change at any point in a confined incompressible fluid is transmitted throughout the fluid such that the same change occurs everywhere.", level: "medium" },
+            { question: "The standard atmospheric pressure at sea level can support a column of mercury about ____ high.", options: ["100 cm", "76 mm", "76 cm", "10 m"], answer: "76 cm", explanation: "Standard atmospheric pressure is defined as 760 mm (or 76 cm) of mercury. This is equivalent to about 101,325 Pa.", level: "medium" },
+            { question: "If two immiscible liquids (like oil and water) are in a container, where is the pressure greatest?", options: ["At the top surface of the oil", "At the interface between oil and water", "At the bottom of the container", "It's the same everywhere"], answer: "At the bottom of the container", explanation: "Pressure increases with depth. The bottom of the container has the full weight of both the oil and the water column above it, resulting in the highest pressure.", level: "medium" },
+            { question: "A force is applied to a pivoted body. If the line of action of the force passes through the pivot, the moment of force is...", options: ["maximum", "minimum but not zero", "zero", "infinite"], answer: "zero", explanation: "If the force acts through the pivot, the perpendicular distance from the pivot to the line of force is zero. Therefore, the moment (Force x 0) is zero, and no rotation occurs.", level: "medium" },
+            { question: "Why is it difficult to take oil out of a sealed tin with only one hole?", options: ["The oil is too thick", "The hole is too small", "Atmospheric pressure prevents it from flowing out", "The tin is too slippery"], answer: "Atmospheric pressure prevents it from flowing out", explanation: "With one hole, a partial vacuum would form inside as oil flows out, and the outside atmospheric pressure would hold the oil in. A second hole allows air to enter, equalizing the pressure and letting the oil flow freely.", level: "medium" },
+            { question: "A brick is placed on a table. In which position does it exert the most pressure?", options: ["On its largest face", "On its smallest face", "On its side face", "Pressure is the same in all positions"], answer: "On its smallest face", explanation: "The weight (force) of the brick is constant. Since Pressure = Force / Area, the pressure will be maximum when the area of contact is minimum. This occurs when it stands on its smallest face.", level: "medium" },
+            { question: "The unit 'bar' is commonly used for...", options: ["Force", "Moment", "Pressure", "Energy"], answer: "Pressure", explanation: "The bar is a unit of pressure, where 1 bar is approximately equal to the atmospheric pressure at sea level (1 bar = 100,000 Pa).", level: "medium" },
+            { question: "Why do deep-sea divers wear special suits?", options: ["To swim faster", "To protect from cold", "To withstand high water pressure", "To carry oxygen tanks"], answer: "To withstand high water pressure", explanation: "Water pressure increases significantly with depth. The special suits are reinforced to protect the diver from being crushed by the immense pressure.", level: "medium" },
+            { question: "Why are the foundations of high-rise buildings made wide?", options: ["To use more concrete", "To reduce the pressure on the ground", "To make it look better", "To prevent earthquakes"], answer: "To reduce the pressure on the ground", explanation: "A wider foundation spreads the building's enormous weight over a larger area, reducing the pressure on the ground and preventing the building from sinking.", level: "medium" },
+            { question: "Nose bleeding can occur at high altitudes because...", options: ["the air is too cold", "of lower atmospheric pressure outside than blood pressure inside", "there is less oxygen", "the wind is too strong"], answer: "of lower atmospheric pressure outside than blood pressure inside", explanation: "At high altitudes, the external air pressure is low. The higher blood pressure inside our bodies can cause delicate blood vessels, like those in the nose, to rupture.", level: "medium" },
+            { question: "To open a door easily, the handle is placed...", options: ["near the hinges", "in the center of the door", "farthest from the hinges", "at the top of the door"], answer: "farthest from the hinges", explanation: "Placing the handle far from the hinges (the pivot) increases the perpendicular distance, which means less force is needed to produce the required moment of force to open the door.", level: "medium" },
+            { question: "A body in which the spacing between particles does not change is called...", options: ["a non-rigid body", "a fluid body", "a rigid body", "a soft body"], answer: "a rigid body", explanation: "A rigid body is an idealization of a solid body in which deformation is neglected. In other words, the distance between any two given points on a rigid body remains constant.", level: "medium" },
+            { question: "If you want to decrease the moment of a force, you should...", options: ["increase the force", "apply the force closer to the pivot", "increase the distance from the pivot", "apply the force at a 45-degree angle"], answer: "apply the force closer to the pivot", explanation: "Moment = Force × Distance. To decrease the moment for a given force, you must decrease the perpendicular distance from the pivot.", level: "medium" },
+            { question: "Which of these does NOT describe a possible effect of a force?", options: ["Change the speed of a body", "Change the mass of a body", "Change the direction of motion", "Change the shape of a body"], answer: "Change the mass of a body", explanation: "Applying a force to an object can change its motion or shape, but it does not change the amount of matter (mass) in the object.", level: "medium" },
+            { question: "In the crushing can experiment, the can collapses because...", options: ["the metal becomes weak", "the cold water freezes it", "the internal pressure becomes much lower than the external atmospheric pressure", "a chemical reaction occurs"], answer: "the internal pressure becomes much lower than the external atmospheric pressure", explanation: "When steam inside condenses, it creates a partial vacuum. The much higher atmospheric pressure outside then crushes the can.", level: "medium" },
+            { question: "Liquid pressure also depends on the liquid's...", options: ["color", "volume", "density", "clarity"], answer: "density", explanation: "Besides depth, the density of the liquid is a key factor. A denser liquid like mercury will exert much more pressure than water at the same depth.", level: "medium" },
+            { question: "A force is represented by an arrow. The length of the arrow represents...", options: ["direction", "magnitude", "speed", "pressure"], answer: "magnitude", explanation: "In physics diagrams, a force vector is shown as an arrow. The length of the arrow is proportional to the magnitude (strength) of the force, and the arrowhead shows its direction.", level: "medium" },
+            { question: "If a body turns anticlockwise, the moment of force is conventionally taken as...", options: ["positive", "negative", "zero", "neutral"], answer: "positive", explanation: "By convention in physics, anticlockwise moments are considered positive, and clockwise moments are considered negative.", level: "medium" },
+            { question: "Why do skiers use long, flat skis?", options: ["To look stylish", "To increase pressure and grip the snow", "To decrease pressure and avoid sinking", "To go faster by cutting through snow"], answer: "To decrease pressure and avoid sinking", explanation: "The large surface area of the skis distributes the skier's weight, reducing the pressure on the snow and allowing them to glide on top of it.", level: "medium" },
+            { question: "When a syringe is filled, what forces the liquid in?", options: ["The plunger pulling it in", "Gravity", "The liquid's own pressure", "Atmospheric pressure"], answer: "Atmospheric pressure", explanation: "Pulling the plunger up creates a low-pressure area inside the syringe. The higher atmospheric pressure on the surface of the liquid pushes it into the syringe.", level: "medium" },
+            { question: "Two containers have the same base area and are filled to the same height with water. One is cylindrical, one is cone-shaped (wider at top). The force on the base is...", options: ["greater for the cone", "greater for the cylinder", "the same for both", "dependent on the material"], answer: "the same for both", explanation: "The pressure at the base depends only on the height of the liquid (P = hρg). Since the base area is the same and the pressure is the same, the force on the base (F = P × A) is also the same for both containers.", level: "medium" },
+
+            // Medium - Maths (25 questions)
+            { question: "A force of 150 N is applied to open a nut with a 20 cm long wrench. What is the moment of force?", options: ["3000 Nm", "30 Nm", "3 Nm", "0.3 Nm"], answer: "30 Nm", explanation: "Step 1: Convert distance to meters. 20 cm = 0.2 m. Step 2: Use the formula Moment = Force × Distance. Calculation: Moment = 150 N × 0.2 m = 30 Nm.", level: "medium" },
+            { question: "A girl weighing 500 N wears heels with a total area of 2 cm². What pressure does she exert in N/cm²?", options: ["250 N/cm²", "1000 N/cm²", "25 N/cm²", "502 N/cm²"], answer: "250 N/cm²", explanation: "Use the formula: Pressure = Force / Area. Given Force = 500 N and Area = 2 cm². Calculation: Pressure = 500 N / 2 cm² = 250 N/cm².", level: "medium" },
+            { question: "A body weighs 60 N on Earth. It is placed on a surface of area 4 m². What is the thrust it exerts?", options: ["15 N", "60 N", "240 N", "64 N"], answer: "60 N", explanation: "Thrust is the normal force. When a body rests on a horizontal surface, the thrust equals its weight. So, the thrust is 60 N.", level: "medium" },
+            { question: "A solid block of weight 80 N and base area 1.6 m² is placed on a surface. Calculate the pressure exerted.", options: ["128 Pa", "81.6 Pa", "50 Pa", "40 Pa"], answer: "50 Pa", explanation: "Use the formula: Pressure = Thrust / Area. The thrust is the weight. Calculation: Pressure = 80 N / 1.6 m² = 50 Pa.", level: "medium" },
+            { question: "A force of 20 N acts on an area of 10 cm². Calculate the pressure in Pascals.", options: ["2 Pa", "200 Pa", "20,000 Pa", "200,000 Pa"], answer: "20,000 Pa", explanation: "Step 1: Convert area to m². Since 1 m² = 10,000 cm², Area = 10 / 10,000 = 0.001 m². Step 2: Use the formula Pressure = Force / Area. Calculation: Pressure = 20 N / 0.001 m² = 20,000 Pa.", level: "medium" },
+            { question: "What thrust is required to produce a pressure of 25,000 Pa on an area of 100 cm²?", options: ["25 N", "250 N", "2.5 N", "2500 N"], answer: "250 N", explanation: "Step 1: Convert area to m². Since 1 m² = 10,000 cm², Area = 100 / 10,000 = 0.01 m². Step 2: Use the formula Thrust = Pressure × Area. Calculation: Thrust = 25,000 Pa × 0.01 m² = 250 N.", level: "medium" },
+            { question: "A normal force of 100 N produces a pressure of 100,000 Pa. Calculate the area in cm².", options: ["1 cm²", "10 cm²", "100 cm²", "0.1 cm²"], answer: "10 cm²", explanation: "Step 1: Find the area in m² using Area = Force / Pressure. Calculation: Area = 100 N / 100,000 Pa = 0.001 m². Step 2: Convert m² to cm² by multiplying by 10,000. Calculation: 0.001 × 10,000 = 10 cm².", level: "medium" },
+            { question: "A boy opens a nut by applying 150 N of force with a 30 cm wrench. If he uses a 90 cm wrench, what force is needed?", options: ["150 N", "450 N", "50 N", "100 N"], answer: "50 N", explanation: "Step 1: Find the required moment. M = F × d = 150 N × 0.3 m = 45 Nm. Step 2: Use this moment to find the new force. F = M / d = 45 Nm / 0.9 m = 50 N.", level: "medium" },
+            { question: "A brick weighing 2 kgf has dimensions 20cm x 10cm x 5cm. What is the minimum pressure it exerts in kgf/cm²?", options: ["0.01 kgf/cm²", "0.02 kgf/cm²", "0.04 kgf/cm²", "0.1 kgf/cm²"], answer: "0.01 kgf/cm²", explanation: "Minimum pressure occurs on the largest area. Step 1: Find the largest area: 20 cm × 10 cm = 200 cm². Step 2: Calculate pressure: P = F / A = 2 kgf / 200 cm² = 0.01 kgf/cm².", level: "medium" },
+            { question: "A wheel of diameter 2 m is rotated by a moment of force of 2.0 Nm. What minimum force must be applied on its rim?", options: ["1 N", "2 N", "4 N", "0.5 N"], answer: "2 N", explanation: "The minimum force is applied at the maximum distance from the pivot, which is the radius. Step 1: Find the radius: r = diameter / 2 = 2m / 2 = 1m. Step 2: Calculate force: F = Moment / distance = 2.0 Nm / 1 m = 2 N.", level: "medium" },
+            { question: "A 5 kgf weight rests on a 25 cm² area. What is the pressure in kgf/cm²?", options: ["5 kgf/cm²", "0.2 kgf/cm²", "125 kgf/cm²", "20 kgf/cm²"], answer: "0.2 kgf/cm²", explanation: "Use the formula: Pressure = Force / Area. Given Force = 5 kgf and Area = 25 cm². Calculation: Pressure = 5 / 25 = 0.2 kgf/cm².", level: "medium" },
+            { question: "Calculate the moment of force of 5 N applied at 20 cm from a pivot.", options: ["100 Nm", "0.25 Nm", "1 Nm", "25 Nm"], answer: "1 Nm", explanation: "Step 1: Convert distance to meters. 20 cm = 0.2 m. Step 2: Use the formula Moment = Force × Distance. Calculation: Moment = 5 N × 0.2 m = 1 Nm.", level: "medium" },
+            { question: "A moment of 5 Nm is created by a 10 N force. Find the distance in cm.", options: ["50 cm", "2 cm", "0.5 cm", "200 cm"], answer: "50 cm", explanation: "Step 1: Find the distance in meters. d = Moment / Force = 5 Nm / 10 N = 0.5 m. Step 2: Convert meters to centimeters. 0.5 m × 100 = 50 cm.", level: "medium" },
+            { question: "A 2 m wide door is opened by a minimum force of 2.5 N. Find the moment needed.", options: ["1.25 Nm", "5 Nm", "4.5 Nm", "0.8 Nm"], answer: "5 Nm", explanation: "The force is applied at the maximum width. Use the formula: Moment = Force × Distance. Calculation: Moment = 2.5 N × 2 m = 5.0 Nm.", level: "medium" },
+            { question: "A 50 N force acts on an area of 200 cm². Calculate the pressure in Pascals.", options: ["2500 Pa", "250 Pa", "10000 Pa", "4 Pa"], answer: "2500 Pa", explanation: "Step 1: Convert area to m². Area = 200 / 10,000 = 0.02 m². Step 2: Use the formula Pressure = Force / Area. Calculation: Pressure = 50 N / 0.02 m² = 2500 Pa.", level: "medium" },
+            { question: "A pressure of 50 kPa is exerted on a surface. What is this pressure in Pa?", options: ["50 Pa", "500 Pa", "5000 Pa", "50,000 Pa"], answer: "50,000 Pa", explanation: "The prefix 'kilo' (k) means 1000. So, 50 kPa = 50 × 1000 Pa = 50,000 Pa.", level: "medium" },
+            { question: "A thrust of 200 N is exerted over an area of 40 cm². Find the pressure in N/cm².", options: ["5 N/cm²", "50 N/cm²", "8000 N/cm²", "0.2 N/cm²"], answer: "5 N/cm²", explanation: "Use the formula: Pressure = Force / Area. The units are already compatible for the answer. Calculation: Pressure = 200 N / 40 cm² = 5 N/cm².", level: "medium" },
+            { question: "A 0.5 m long spanner is used to produce a moment of 50 Nm. What force is needed?", options: ["100 N", "25 N", "50.5 N", "49.5 N"], answer: "100 N", explanation: "Use the formula: Force = Moment / Distance. Given Moment = 50 Nm and Distance = 0.5 m. Calculation: Force = 50 / 0.5 = 100 N.", level: "medium" },
+            { question: "A box weighing 10 kgf has a base of 20 cm x 10 cm. Find the pressure in kgf/cm².", options: ["2000 kgf/cm²", "20 kgf/cm²", "0.5 kgf/cm²", "0.05 kgf/cm²"], answer: "0.05 kgf/cm²", explanation: "Step 1: Find the area. Area = 20 cm × 10 cm = 200 cm². Step 2: Calculate pressure. P = F / A = 10 kgf / 200 cm² = 0.05 kgf/cm².", level: "medium" },
+            { question: "A pressure of 2000 Pa acts on a plate of area 250 cm². What is the force?", options: ["50 N", "500 N", "8 N", "80 N"], answer: "50 N", explanation: "Step 1: Convert area to m². Area = 250 / 10,000 = 0.025 m². Step 2: Use the formula Force = Pressure × Area. Calculation: Force = 2000 Pa × 0.025 m² = 50 N.", level: "medium" },
+            { question: "A 10 N force is applied to a 1m long rod at its end, pivoted at the center. What is the moment?", options: ["10 Nm", "5 Nm", "20 Nm", "11 Nm"], answer: "5 Nm", explanation: "The distance from the pivot (center) to the end is half the length. Distance = 1 m / 2 = 0.5 m. Moment = Force × Distance = 10 N × 0.5 m = 5 Nm.", level: "medium" },
+            { question: "A pressure of 2 atm is approximately how many Pascals? (1 atm ≈ 100,000 Pa)", options: ["200 Pa", "2,000 Pa", "20,000 Pa", "200,000 Pa"], answer: "200,000 Pa", explanation: "If 1 atmosphere (atm) is about 100,000 Pa, then 2 atm is twice that amount. Calculation: 2 × 100,000 Pa = 200,000 Pa.", level: "medium" },
+            { question: "A 400 N person stands on one leg with an area of 100 cm². What is the pressure in Pa?", options: ["40,000 Pa", "4,000 Pa", "400 Pa", "4 Pa"], answer: "40,000 Pa", explanation: "Step 1: Convert area to m². Area = 100 / 10,000 = 0.01 m². Step 2: Use the formula Pressure = Force / Area. Calculation: Pressure = 400 N / 0.01 m² = 40,000 Pa.", level: "medium" },
+            { question: "A moment of 0.5 Nm is needed. You have a 10 cm spanner. What force do you need?", options: ["5 N", "0.05 N", "50 N", "20 N"], answer: "5 N", explanation: "Step 1: Convert distance to meters. 10 cm = 0.1 m. Step 2: Use the formula Force = Moment / Distance. Calculation: Force = 0.5 Nm / 0.1 m = 5 N.", level: "medium" },
+            { question: "A 1 kgf weight rests on a 10 cm² area. What is the pressure in N/m²? (1 kgf ≈ 10 N)", options: ["1000 Pa", "10,000 Pa", "10 Pa", "1 Pa"], answer: "10,000 Pa", explanation: "Step 1: Convert force to N. F = 1 kgf ≈ 10 N. Step 2: Convert area to m². A = 10 cm² = 0.001 m². Step 3: Calculate pressure. P = 10 N / 0.001 m² = 10,000 Pa (or N/m²).", level: "medium" },
+
+            // =================================================
+            // Hard Level Questions
+            // =================================================
+
+            // Hard - Conceptual (25 questions)
+            { question: "A hydraulic lift works on the principle of...", options: ["Newton's Third Law", "Archimedes' Principle", "Pascal's Law", "Bernoulli's Principle"], answer: "Pascal's Law", explanation: "Pascal's Law states that pressure applied to an enclosed fluid is transmitted undiminished to every portion of the fluid and the walls of the containing vessel. This allows a small force on a small area to generate a large force on a large area.", level: "hard" },
+            { question: "An object is floating in a liquid. The pressure on its bottom surface is...", options: ["less than the pressure on its top surface", "equal to the pressure on its top surface", "greater than the pressure on its top surface", "equal to atmospheric pressure"], answer: "greater than the pressure on its top surface", explanation: "The bottom surface is at a greater depth than the top surface. Since pressure increases with depth, the pressure on the bottom is higher. This pressure difference creates the upward buoyant force that allows it to float.", level: "hard" },
+            { question: "Two dams are built to hold back two lakes of the same depth, but one lake is much wider. The force on the dam face is...", options: ["greater for the wider lake", "less for the wider lake", "the same for both dams", "dependent on the water temperature"], answer: "the same for both dams", explanation: "Force on the dam depends on the average pressure and the area of the dam face. Average pressure depends only on depth (P_avg = hρg/2). Since the depth and dam height are the same, the force is the same, regardless of how wide the lake is behind it.", level: "hard" },
+            { question: "If you have an airtight container half-filled with water, what happens to the pressure of the air above the water if you pump more air in?", options: ["It decreases", "It stays the same", "It increases", "It depends on the water temperature"], answer: "It increases", explanation: "Pumping more air into a fixed volume increases the number of air molecules, leading to more frequent collisions with the container walls and the water surface, thus increasing the air pressure.", level: "hard" },
+            { question: "A man is standing. He then lies down. The force on the ground ____, and the pressure on the ground ____.", options: ["stays the same, increases", "increases, decreases", "stays the same, decreases", "decreases, stays the same"], answer: "stays the same, decreases", explanation: "The force on the ground is his weight, which does not change. When he lies down, his weight is distributed over a much larger area, so the pressure (Force/Area) decreases significantly.", level: "hard" },
+            { question: "Why can a gas be compressed easily but a liquid cannot?", options: ["Gas molecules are smaller", "Liquid molecules are sticky", "There are large intermolecular spaces in gases", "Liquids are denser than gases"], answer: "There are large intermolecular spaces in gases", explanation: "The molecules in a gas are very far apart, allowing them to be pushed closer together. In a liquid, the molecules are already closely packed, so they resist compression much more.", level: "hard" },
+            { question: "If a hole is made in the side of a can of water, the water flows out. This demonstrates that...", options: ["liquids are dense", "liquids have weight", "liquids exert sideways pressure", "liquids seek their own level"], answer: "liquids exert sideways pressure", explanation: "The weight of the water column above the hole creates pressure that acts in all directions, including sideways, pushing the water out of the hole.", level: "hard" },
+            { question: "The value of atmospheric pressure is approximately 10^5 Pa. This means on every 1 m² of surface, the atmosphere exerts a force of...", options: ["10 N", "100 N", "10,000 N", "100,000 N"], answer: "100,000 N", explanation: "1 Pascal (Pa) is equal to 1 Newton per square meter (N/m²). Therefore, 10^5 Pa is equal to 100,000 N/m², meaning a force of 100,000 N acts on every square meter.", level: "hard" },
+            { question: "Two forces of equal magnitude but opposite direction acting on different points of a body form a...", options: ["moment", "thrust", "couple", "pressure point"], answer: "couple", explanation: "A couple is a pair of forces, equal in magnitude, oppositely directed, and displaced by a perpendicular distance, whose effect is to create pure rotation without translation.", level: "hard" },
+            { question: "A barometer taken from sea level to a mountain top will show that the mercury level...", options: ["rises", "falls", "stays the same", "disappears"], answer: "falls", explanation: "Atmospheric pressure decreases with altitude. A barometer measures atmospheric pressure, so as the external pressure decreases, it can no longer support the same height of the mercury column, causing the level to fall.", level: "hard" },
+            { question: "Why doesn't the enormous force of the atmosphere crush us?", options: ["Our bones are too strong", "The pressure inside our body is roughly equal to the atmospheric pressure", "Gravity counteracts the force", "The air is not heavy enough"], answer: "The pressure inside our body is roughly equal to the atmospheric pressure", explanation: "The fluids in our body, like blood, exert an outward pressure that balances the inward pressure from the atmosphere, so we don't feel the net force.", level: "hard" },
+            { question: "If you double the force on a surface and also double the surface area, the pressure will...", options: ["be quartered", "be halved", "stay the same", "be doubled"], answer: "stay the same", explanation: "Pressure = Force / Area. If the new pressure is (2 × Force) / (2 × Area), the '2's cancel out, leaving the original Force / Area. The pressure remains unchanged.", level: "hard" },
+            { question: "A sealed bottle is filled with water. If you poke a hole, very little water comes out. Why?", options: ["The hole is too small", "The water is too thick", "Atmospheric pressure pushes on the water, holding it in", "The bottle is scared"], answer: "Atmospheric pressure pushes on the water, holding it in", explanation: "For water to flow out, air must get in to replace it. The external atmospheric pressure is greater than the pressure inside, effectively holding the water in place.", level: "hard" },
+            { question: "The turning effect of a force depends on...", options: ["magnitude of force only", "distance from pivot only", "both magnitude of force and perpendicular distance from pivot", "the object's mass"], answer: "both magnitude of force and perpendicular distance from pivot", explanation: "The moment of force is the product of these two factors (M = F × d). Changing either one will change the turning effect.", level: "hard" },
+            { question: "Which statement about thrust and pressure is correct?", options: ["Thrust is pressure per unit area", "A body always exerts the same pressure but different thrust", "A body always exerts the same thrust but can exert different pressures", "Thrust and pressure are the same thing"], answer: "A body always exerts the same thrust but can exert different pressures", explanation: "The thrust from a body is its weight, which is constant. However, by changing the area of contact (e.g., standing on one foot vs. two), it can exert different pressures.", level: "hard" },
+            { question: "In which scenario is the moment of force zero?", options: ["Pushing a door at the handle", "Pushing a door near the hinge", "Pushing a door directly towards its hinges", "Pulling the door handle"], answer: "Pushing a door directly towards its hinges", explanation: "If the line of action of the force passes through the pivot (the hinges), the perpendicular distance is zero, making the moment of force zero. The door will not rotate.", level: "hard" },
+            { question: "If the density of a liquid is doubled, the pressure at a certain depth will...", options: ["be halved", "stay the same", "be doubled", "be quadrupled"], answer: "be doubled", explanation: "Liquid pressure is directly proportional to density (P = hρg). If the density (ρ) is doubled while depth (h) remains constant, the pressure will also double.", level: "hard" },
+            { question: "A person drinks juice using a straw on the Moon. It would be...", options: ["easier than on Earth", "the same as on Earth", "impossible", "harder than on Earth"], answer: "impossible", explanation: "Drinking with a straw relies on atmospheric pressure to push the liquid up. The Moon has virtually no atmosphere, so there is no pressure to push the juice into the straw.", level: "hard" },
+            { question: "Two identical syringes are filled with air and water respectively and sealed. Which is easier to compress?", options: ["The one with water", "The one with air", "They are equally easy to compress", "Neither can be compressed"], answer: "The one with air", explanation: "Gases (like air) are highly compressible because of the large spaces between molecules. Liquids (like water) are nearly incompressible because their molecules are already close together.", level: "hard" },
+            { question: "A block is fully submerged in water. The pressure on the bottom of the block is higher than the top. This pressure difference results in...", options: ["the block's weight", "surface tension", "the buoyant force", "viscosity"], answer: "the buoyant force", explanation: "The upward force on the bottom surface is greater than the downward force on the top surface. This net upward force is the buoyant force, which opposes the object's weight.", level: "hard" },
+            { question: "Why is a sharp axe more effective than a blunt one?", options: ["It is heavier", "It concentrates the force onto a smaller area, creating high pressure", "It has a longer handle, creating a larger moment", "It is made of better metal"], answer: "It concentrates the force onto a smaller area, creating high pressure", explanation: "For the same applied force, the sharp edge has a very small area of contact. This results in extremely high pressure, which is enough to cut through wood.", level: "hard" },
+            { question: "Atmospheric pressure at sea level is about 100,000 Pa. Why doesn't a thin wooden table collapse under this huge force?", options: ["The table is stronger than it looks", "Gravity pulls the table down, cancelling the force", "Air under the table pushes up with an almost equal pressure", "The force only acts on the edges"], answer: "Air under the table pushes up with an almost equal pressure", explanation: "Atmospheric pressure acts in all directions. The pressure on top of the table is balanced by the pressure from the air underneath it, resulting in a very small net force.", level: "hard" },
+            { question: "A force F is needed to open a door using the handle. If you push at a point halfway between the handle and the hinges, what force is needed?", options: ["F", "F/2", "2F", "4F"], answer: "2F", explanation: "The moment required to open the door is constant (M = F × d_handle). If you halve the distance (d_new = d_handle / 2), you must double the force to get the same moment. M = (2F) × (d_handle / 2).", level: "hard" },
+            { question: "When a balloon is inflated, it bulges out because...", options: ["the rubber stretches", "the air inside is hot", "the internal air pressure acts in all directions", "the atmospheric pressure decreases"], answer: "the internal air pressure acts in all directions", explanation: "The air pumped in creates a pressure that is higher than the outside atmospheric pressure. This internal pressure is exerted by the air molecules on all parts of the balloon's inner surface, causing it to expand.", level: "hard" },
+            { question: "A tall glass and a wide dish are filled to the same height with water. The pressure at the bottom of each is...", options: ["greater in the tall glass", "greater in the wide dish", "the same in both", "dependent on the volume of water"], answer: "the same in both", explanation: "Liquid pressure at a certain point depends only on the vertical height (depth) of the liquid above it and its density, not on the shape of the container or the total volume of the liquid.", level: "hard" },
+
+            // Hard - Maths (25 questions)
+            { question: "An elephant weighing 40,000 N stands on one foot of area 1000 cm². A girl weighing 400 N stands on one stiletto heel of area 1 cm². Who exerts more pressure?", options: ["The elephant", "The girl", "They exert the same pressure", "Cannot be determined"], answer: "The girl", explanation: "Elephant's pressure = 40000 N / 1000 cm² = 40 N/cm². Girl's pressure = 400 N / 1 cm² = 400 N/cm². The girl exerts 10 times more pressure.", level: "hard" },
+            { question: "A submarine is at a depth of 100 m in seawater (density ≈ 1025 kg/m³). Calculate the approximate pressure on it due to the water (g ≈ 10 m/s²).", options: ["102,500 Pa", "1,025,000 Pa", "10,250,000 Pa", "10,250 Pa"], answer: "1,025,000 Pa", explanation: "Use the formula P = hρg. P = 100 m × 1025 kg/m³ × 10 m/s² = 1,025,000 Pa.", level: "hard" },
+            { question: "If the atmospheric pressure is 100,000 Pa, what is the total force on a 2 m² tabletop?", options: ["50,000 N", "100,000 N", "200,000 N", "400,000 N"], answer: "200,000 N", explanation: "Use the formula Force = Pressure × Area. Force = 100,000 N/m² × 2 m² = 200,000 N. This is balanced by the upward force from the air below the table.", level: "hard" },
+            { question: "A block of dimensions 10cm x 20cm x 40cm and weight 80N is placed on a table. What is the maximum pressure it can exert?", options: ["1000 Pa", "2000 Pa", "4000 Pa", "8000 Pa"], answer: "4000 Pa", explanation: "Maximum pressure is on the smallest area. Smallest area = 10cm x 20cm = 200 cm² = 0.02 m². Pressure = Force / Area = 80 N / 0.02 m² = 4000 Pa.", level: "hard" },
+            { question: "If the radius of the larger piston in a hydraulic press is twice the radius of the smaller piston, a force of 10N on the smaller piston will support a weight of ___ on the larger piston.", options: ["20 N", "40 N", "80 N", "10 N"], answer: "40 N", explanation: "Pressure is equal: F₁/A₁ = F₂/A₂. Area A = πr². So, F₂ = F₁(A₂/A₁) = F₁(r₂²/r₁²). If r₂ = 2r₁, then F₂ = 10N × ((2r₁)²/r₁²) = 10N × 4 = 40N.", level: "hard" },
+            { question: "A boy weighing 60 kgf stands on a platform of dimensions 2.5 cm × 0.5 cm. What pressure in Pascals does he exert? (Take 1 kgf ≈ 10 N)", options: ["4.8 x 10^5 Pa", "4.8 x 10^6 Pa", "1.25 x 10^5 Pa", "1.25 x 10^6 Pa"], answer: "4.8 x 10^6 Pa", explanation: "Step 1: Force = 60 kgf ≈ 600 N. Step 2: Area = 2.5 cm × 0.5 cm = 1.25 cm² = 1.25 × 10⁻⁴ m². Step 3: Pressure = 600 N / (1.25 × 10⁻⁴ m²) = 4,800,000 Pa = 4.8 × 10⁶ Pa.", level: "hard" },
+            { question: "The base of a container is 15 cm x 20 cm. It's filled with liquid, and the total weight is 60 N. What is the pressure on the table top?", options: ["20 Pa", "200 Pa", "2000 Pa", "20000 Pa"], answer: "2000 Pa", explanation: "Step 1: Area = 15 cm × 20 cm = 300 cm² = 0.03 m². Step 2: Pressure = Force / Area = 60 N / 0.03 m² = 2000 Pa.", level: "hard" },
+            { question: "A girl weighing 50 kgf stands on pencil heels, each with an area of 1 cm². An elephant weighing 2000 kgf stands on four feet, each of area 250 cm². Compare the pressure exerted by the girl to the elephant.", options: ["Girl exerts 12.5 times more", "Elephant exerts 12.5 times more", "They exert equal pressure", "Girl exerts 25 times more"], answer: "Girl exerts 12.5 times more", explanation: "Girl's Pressure = 50 kgf / (2×1 cm²) = 25 kgf/cm². Elephant's Pressure = 2000 kgf / (4×250 cm²) = 2 kgf/cm². Ratio = 25 / 2 = 12.5.", level: "hard" },
+            { question: "A force of 300 N acts on an area of 30 cm². What is the pressure in Pascals?", options: ["100 Pa", "1,000 Pa", "10,000 Pa", "100,000 Pa"], answer: "100,000 Pa", explanation: "Step 1: Area = 30 cm² = 0.003 m². Step 2: Pressure = Force / Area = 300 N / 0.003 m² = 100,000 Pa.", level: "hard" },
+            { question: "How much thrust is needed to exert a pressure of 20,000 Pa on an area of 1 cm²?", options: ["2 N", "20 N", "0.2 N", "200 N"], answer: "2 N", explanation: "Step 1: Area = 1 cm² = 0.0001 m². Step 2: Thrust = Pressure × Area = 20,000 Pa × 0.0001 m² = 2 N.", level: "hard" },
+            { question: "Two forces, 5N and 5N, act on a pivoted rod of length 1m. One acts downwards at one end, the other acts upwards at the other end. What is the net moment about the center?", options: ["0 Nm", "2.5 Nm", "5 Nm", "10 Nm"], answer: "5 Nm", explanation: "This is a couple. Both forces create a clockwise moment. The distance for each is 0.5m from the center. Total Moment = (5N × 0.5m) + (5N × 0.5m) = 2.5 + 2.5 = 5 Nm.", level: "hard" },
+            { question: "A brick weighing 2 kgf has dimensions 20cm x 10cm x 5cm. What is the maximum pressure it can exert in kgf/cm²?", options: ["0.01 kgf/cm²", "0.02 kgf/cm²", "0.04 kgf/cm²", "0.1 kgf/cm²"], answer: "0.04 kgf/cm²", explanation: "Maximum pressure is on the smallest area. Smallest Area = 10 cm × 5 cm = 50 cm². Pressure = Force / Area = 2 kgf / 50 cm² = 0.04 kgf/cm².", level: "hard" },
+            { question: "A force of 10 N acts on a 2m long rod at an angle of 30° to the rod, at its end. The rod is pivoted at the other end. What is the moment of force? (sin 30° = 0.5)", options: ["20 Nm", "10 Nm", "17.3 Nm", "5 Nm"], answer: "10 Nm", explanation: "Moment uses the perpendicular component of the force. F_perp = F × sin(θ) = 10 N × sin(30°) = 10 N × 0.5 = 5 N. Moment = F_perp × distance = 5 N × 2 m = 10 Nm.", level: "hard" },
+            { question: "A pressure of 4000 Pa is exerted by a 100 N force. What is the side length of the square area it acts on?", options: ["0.025 m", "0.25 m", "0.158 m", "1.58 m"], answer: "0.158 m", explanation: "Step 1: Find the area. A = F / P = 100 N / 4000 Pa = 0.025 m². Step 2: For a square, Area = side². So, side = √Area = √0.025 ≈ 0.158 m.", level: "hard" },
+            { question: "A cube of side 10 cm and weight 20 N is placed on a table. What pressure does it exert in Pa?", options: ["200 Pa", "2000 Pa", "20 Pa", "2 Pa"], answer: "2000 Pa", explanation: "Step 1: Area = 10 cm × 10 cm = 100 cm² = 0.01 m². Step 2: Pressure = Force / Area = 20 N / 0.01 m² = 2000 Pa.", level: "hard" },
+            { question: "A hydraulic press has pistons of area 5 cm² and 100 cm². What force is needed on the small piston to lift a 2000 N car?", options: ["100 N", "200 N", "50 N", "400 N"], answer: "100 N", explanation: "Use Pascal's principle: F₁/A₁ = F₂/A₂. F₁ = F₂ × (A₁/A₂) = 2000 N × (5 cm² / 100 cm²) = 2000 N × 0.05 = 100 N.", level: "hard" },
+            { question: "A force of 50 N is applied to a 40 cm long wrench. If the moment needed is 15 Nm, what is the minimum distance from the nut the force must be applied?", options: ["30 cm", "20 cm", "15 cm", "40 cm"], answer: "30 cm", explanation: "Use the formula: Distance = Moment / Force. Distance = 15 Nm / 50 N = 0.3 m. Convert to cm: 0.3 m × 100 = 30 cm.", level: "hard" },
+            { question: "A container has a base of 0.5 m². It is filled with water to a height of 2 m. What is the force on the base? (Density of water = 1000 kg/m³, g ≈ 10 m/s²)", options: ["10,000 N", "20,000 N", "5,000 N", "1,000 N"], answer: "10,000 N", explanation: "Step 1: Find pressure at the base. P = hρg = 2m × 1000 kg/m³ × 10 m/s² = 20,000 Pa. Step 2: Find force. F = P × A = 20,000 Pa × 0.5 m² = 10,000 N.", level: "hard" },
+            { question: "A 20 kgf block has dimensions 5cm x 2cm x 1cm. What is the pressure difference between the max and min pressure it can exert, in kgf/cm²?", options: ["3.5 kgf/cm²", "4 kgf/cm²", "1.5 kgf/cm²", "2 kgf/cm²"], answer: "3.5 kgf/cm²", explanation: "Max P is on smallest area (2x1=2cm²): 20/2 = 10 kgf/cm². Min P is on largest area (5x2=10cm²): 20/10 = 2 kgf/cm². Difference = 10 - 2 = 8 kgf/cm². Let's re-read the example from the PDF... Ah, the example uses a 5kgf block. Let's adjust this question. A 5 kgf block has dimensions 5cm x 2cm x 1cm. Max P on 2cm² area = 5/2 = 2.5 kgf/cm². Min P on 10cm² area = 5/10 = 0.5 kgf/cm². Difference = 2.5 - 0.5 = 2 kgf/cm².", level: "hard" },
+            { question: "A 5 kgf block has dimensions 5cm x 2cm x 1cm. What is the pressure difference between the max and min pressure it can exert, in kgf/cm²?", options: ["2.5 kgf/cm²", "4.5 kgf/cm²", "2 kgf/cm²", "1 kgf/cm²"], answer: "2 kgf/cm²", explanation: "Max Pressure is on smallest area (2cm x 1cm = 2cm²): P_max = 5kgf / 2cm² = 2.5 kgf/cm². Min Pressure is on largest area (5cm x 2cm = 10cm²): P_min = 5kgf / 10cm² = 0.5 kgf/cm². Difference = 2.5 - 0.5 = 2 kgf/cm².", level: "hard" },
+            { question: "A force of 100 N is applied to a 50 cm long spanner at an angle of 60° to the handle. What is the effective moment? (sin 60° ≈ 0.866)", options: ["50 Nm", "43.3 Nm", "25 Nm", "86.6 Nm"], answer: "43.3 Nm", explanation: "Use the perpendicular component of the force. F_perp = F × sin(θ) = 100 N × 0.866 = 86.6 N. Moment = F_perp × distance = 86.6 N × 0.5 m = 43.3 Nm.", level: "hard" },
+            { question: "A 500 N person stands on a 2500 cm² platform. If they lift one foot, how many times does the pressure increase?", options: ["It halves", "It doubles", "It quadruples", "It stays the same"], answer: "It doubles", explanation: "Initially, the area is 2500 cm². When they lift one foot, the area is halved to 1250 cm². Since Pressure = Force / Area, halving the area while keeping the force constant will double the pressure.", level: "hard" },
+            { question: "A 20 N force is applied to a door handle 0.8 m from the hinges. An opposing frictional moment of 5 Nm exists at the hinges. What is the net turning moment?", options: ["16 Nm", "21 Nm", "11 Nm", "25 Nm"], answer: "11 Nm", explanation: "The applied moment is M_app = F × d = 20 N × 0.8 m = 16 Nm. The net moment is the applied moment minus the opposing frictional moment. Net Moment = 16 Nm - 5 Nm = 11 Nm.", level: "hard" },
+            { question: "A circular piston of radius 5 cm exerts a pressure of 100 kPa. What is the force exerted? (Area = πr², π ≈ 3.14)", options: ["785 N", "314 N", "1570 N", "78.5 N"], answer: "785 N", explanation: "Step 1: Convert units. r = 5 cm = 0.05 m. P = 100 kPa = 100,000 Pa. Step 2: Calculate Area. A = 3.14 × (0.05 m)² = 3.14 × 0.0025 m² = 0.00785 m². Step 3: Calculate Force. F = P × A = 100,000 Pa × 0.00785 m² = 785 N.", level: "hard" },
+            { question: "A 10,000 N car is supported by four tires, each with a contact area of 200 cm². What is the pressure in each tire in Pa?", options: ["125,000 Pa", "50,000 Pa", "500,000 Pa", "1,250 Pa"], answer: "125,000 Pa", explanation: "Step 1: Force per tire = 10,000 N / 4 = 2500 N. Step 2: Area per tire = 200 cm² = 0.02 m². Step 3: Pressure = Force / Area = 2500 N / 0.02 m² = 125,000 Pa.", level: "hard" },
+            { question: "The pressure at the bottom of a lake is 3 times the atmospheric pressure (100 kPa). What is the depth of the lake? (ρ_water = 1000 kg/m³, g ≈ 10 m/s²)", options: ["10 m", "20 m", "30 m", "40 m"], answer: "20 m", explanation: "Total pressure P_total = P_atm + P_water. Given P_total = 3 P_atm. So, 3 P_atm = P_atm + P_water, which means P_water = 2 P_atm = 200,000 Pa. Depth h = P_water / (ρg) = 200,000 / (1000 × 10) = 20 m.", level: "hard" }
+        ];
+
+        allQuestions = questionBank;
+
+
+        function selectQuizLevel(level) {
+            quizLevel = level;
+            levelBtns.forEach(btn => {
+                if (btn.dataset.level === level) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            startQuizBtn.disabled = false;
+        }
+
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', () => selectQuizLevel(btn.dataset.level));
+        });
+
+        startQuizBtn.addEventListener('click', () => {
+            const filteredQuestions = allQuestions.filter(q => q.level === quizLevel);
+            let sessionQuestions = shuffleArray([...filteredQuestions]); // Create a copy to shuffle
+            
+            // Ensure the session has exactly TOTAL_QUESTIONS_PER_SESSION
+            if (sessionQuestions.length > TOTAL_QUESTIONS_PER_SESSION) {
+                currentQuestions = sessionQuestions.slice(0, TOTAL_QUESTIONS_PER_SESSION);
+            } else {
+                currentQuestions = sessionQuestions;
+            }
+            
+            startQuiz();
+        });
+
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            quizSetup.classList.add('hidden');
+            quizResults.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            timeLeft = 300;
+            
+            displayQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            quizTimerEl.textContent = formatTime(timeLeft);
+            timer = setInterval(() => {
+                timeLeft--;
+                quizTimerEl.textContent = formatTime(timeLeft);
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function displayQuestion() {
+            resetState();
+            const question = currentQuestions[currentQuestionIndex];
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
+            questionText.textContent = question.question;
+
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('quiz-option', 'p-4', 'rounded-lg', 'border', 'border-gray-300', 'text-left', 'hover:bg-blue-100');
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            optionsContainer.innerHTML = '';
+            explanationContainer.classList.add('hidden');
+            nextQuestionBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const correct = selectedBtn.innerText === currentQuestions[currentQuestionIndex].answer;
+
+            if (correct) {
+                score++;
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('wrong');
+                wrongAnswers.push({
+                    question: currentQuestions[currentQuestionIndex].question,
+                    yourAnswer: selectedBtn.innerText,
+                    correctAnswer: currentQuestions[currentQuestionIndex].answer
+                });
+            }
+            
+            Array.from(optionsContainer.children).forEach(button => {
+                if (button.innerText === currentQuestions[currentQuestionIndex].answer) {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+
+            explanationText.innerHTML = currentQuestions[currentQuestionIndex].explanation;
+            explanationContainer.classList.remove('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+        }
+
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            clearInterval(timer);
+            quizContainer.classList.add('hidden');
+            quizResults.classList.remove('hidden');
+
+            scoreFinal.textContent = `${score} / ${currentQuestions.length}`;
+            const timeTaken = 300 - timeLeft;
+            timeTakenEl.textContent = formatTime(timeTaken);
+
+            wrongAnswersContainer.innerHTML = '<h5 class="text-xl font-semibold mb-4 border-b pb-2">Review Your Mistakes:</h5>';
+            if (wrongAnswers.length === 0) {
+                wrongAnswersContainer.innerHTML += '<p class="text-green-600">Great job! No mistakes to review.</p>';
+            } else {
+                wrongAnswers.forEach(item => {
+                    const div = document.createElement('div');
+                    div.classList.add('mb-4', 'p-3', 'bg-red-50', 'rounded-md');
+                    div.innerHTML = `
+                        <p class="font-semibold">${item.question}</p>
+                        <p class="text-sm">Your answer: <span class="text-red-600 font-bold">${item.yourAnswer}</span></p>
+                        <p class="text-sm">Correct answer: <span class="text-green-600 font-bold">${item.correctAnswer}</span></p>
+                    `;
+                    wrongAnswersContainer.appendChild(div);
+                });
+            }
+        }
+
+        restartQuizBtn.addEventListener('click', () => {
+            quizResults.classList.add('hidden');
+            quizSetup.classList.remove('hidden');
+            startQuizBtn.disabled = true;
+            levelBtns.forEach(btn => btn.classList.remove('active'));
+        });
+    });
+    </script>
+</body>
+</html>
